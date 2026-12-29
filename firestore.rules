@@ -24,7 +24,7 @@ service cloud.firestore {
     }
 
     function isOwner(userId) {
-      return (isAuthenticated() && request.auth.uid == userId) || userId == 'pilot-sarah';
+      return isAuthenticated() && request.auth.uid == userId;
     }
 
     function isValidGalleryItem(data) {

@@ -82,23 +82,23 @@ export default function App() {
   });
 
   useEffect(() => {
-    const authUnsubscribe = onAuthStateChanged(auth, (user) => {
+    return onAuthStateChanged(auth, (user) => {
       setUser(user);
       setLoading(false);
     });
+  }, []);
 
-    const userId = user?.uid || 'pilot-sarah';
-    const q = query(collection(db, 'gallery'), where('userId', '==', userId));
-    const unsubGallery = onSnapshot(q, (snapshot) => {
+  // Gallery photos belong to a signed-in Google account; demo pilots have none.
+  useEffect(() => {
+    setGalleryCount(0);
+    if (!user) return;
+
+    const q = query(collection(db, 'gallery'), where('userId', '==', user.uid));
+    return onSnapshot(q, (snapshot) => {
       setGalleryCount(snapshot.size);
     }, (error) => {
-      console.warn("Gallery listener error (expected if rules deny unauth):", error);
+      console.warn("Gallery listener error:", error);
     });
-
-    return () => {
-      authUnsubscribe();
-      unsubGallery();
-    };
   }, [user]);
 
   // Simulate sensors only when mission is active AND no real telemetry is coming
@@ -455,7 +455,7 @@ export default function App() {
           {activeTab === 'gallery' && (
             <motion.div key="gallery" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <button onClick={() => setActiveTab('dashboard')} className={`mb-6 transition-colors text-sm font-bold uppercase tracking-widest ${isDarkMode ? 'text-white/40 hover:text-white' : 'text-slate-400 hover:text-slate-900'}`}>← {t.back}</button>
-              <Gallery language={language} />
+              <Gallery language={language} userId={user?.uid ?? null} onSignIn={handleLogin} />
             </motion.div>
           )}
 

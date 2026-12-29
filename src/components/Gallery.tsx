@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { db, auth } from '../firebase';
+import { db } from '../firebase';
 import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp, deleteDoc, doc } from 'firebase/firestore';
 import { GalleryItem } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
@@ -10,9 +10,11 @@ import { translations, Language } from '../translations';
 
 interface GalleryProps {
   language: Language;
+  userId: string | null;
+  onSignIn: () => void;
 }
 
-export const Gallery: React.FC<GalleryProps> = ({ language }) => {
+export const Gallery: React.FC<GalleryProps> = ({ language, userId, onSignIn }) => {
   const t = translations[language];
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [selected, setSelected] = useState<GalleryItem | null>(null);
@@ -21,7 +23,10 @@ export const Gallery: React.FC<GalleryProps> = ({ language }) => {
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
 
   useEffect(() => {
-    const userId = auth.currentUser?.uid || 'pilot-sarah';
+    setItems([]);
+    setSelected(null);
+    setItemToDelete(null);
+    if (!userId) return;
 
     const q = query(
       collection(db, 'gallery'),
@@ -40,7 +45,7 @@ export const Gallery: React.FC<GalleryProps> = ({ language }) => {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [userId]);
 
   const handleAnalyze = async (item: GalleryItem) => {
     if (item.description || isAnalyzing) return;
@@ -80,7 +85,15 @@ export const Gallery: React.FC<GalleryProps> = ({ language }) => {
         </div>
       </div>
 
-      {items.length === 0 ? (
+      {!userId ? (
+        <div className="bg-white rounded-[2.5rem] border border-slate-200 p-20 text-center shadow-xl shadow-blue-900/5">
+          <ImageIcon className="w-16 h-16 text-slate-200 mx-auto mb-4" />
+          <p className="text-slate-400 font-medium italic mb-6">{t.gallerySignIn}</p>
+          <button onClick={onSignIn} className="sub-button-primary px-8 py-4 text-xs font-black uppercase tracking-widest">
+            {t.authGoogle}
+          </button>
+        </div>
+      ) : items.length === 0 ? (
         <div className="bg-white rounded-[2.5rem] border border-slate-200 p-20 text-center shadow-xl shadow-blue-900/5">
           <ImageIcon className="w-16 h-16 text-slate-200 mx-auto mb-4" />
           <p className="text-slate-400 font-medium italic">{t.noPhotos}</p>

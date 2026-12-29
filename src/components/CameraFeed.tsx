@@ -78,8 +78,8 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
 
   const startCamera = () => setIsActive(true);
 
-  const showCommandError = () => {
-    setCommandError(wsConnected ? 'Thruster command failed' : 'ROV offline');
+  const showCommandError = (message = wsConnected ? 'Thruster command failed' : 'ROV offline') => {
+    setCommandError(message);
     if (commandErrorTimeoutRef.current) clearTimeout(commandErrorTimeoutRef.current);
     commandErrorTimeoutRef.current = setTimeout(() => {
       setCommandError(null);
@@ -215,6 +215,10 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
   const lastDetectionStatusRef = useRef<"OBJECT_DETECTED" | "CLEAR_PATH">("CLEAR_PATH");
 
   const saveDetectedFrame = async (sourceCanvas: HTMLCanvasElement) => {
+    // Photos are only stored for signed-in users; detection alerts still work without an account.
+    const userId = auth.currentUser?.uid;
+    if (!userId) return;
+
     const now = Date.now();
     if (now - lastAutoScreenshotMsRef.current < AUTO_SCREENSHOT_COOLDOWN_MS) {
       return;
@@ -224,7 +228,6 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
 
     try {
       const imageUrl = sourceCanvas.toDataURL(AUTO_SCREENSHOT_IMAGE_TYPE, AUTO_SCREENSHOT_IMAGE_QUALITY);
-      const userId = auth.currentUser?.uid || 'pilot-sarah';
       await addDoc(collection(db, 'gallery'), {
         userId,
         imageUrl,
@@ -338,6 +341,12 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
   const capturePhoto = async () => {
     if (!isActive) return;
 
+    const userId = auth.currentUser?.uid;
+    if (!userId) {
+      showCommandError(t.captureSignIn);
+      return;
+    }
+
     setIsCapturing(true);
     setShowFlash(true);
     setTimeout(() => setShowFlash(false), 150);
@@ -352,7 +361,6 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
         reader.readAsDataURL(blob);
       });
 
-      const userId = auth.currentUser?.uid || 'pilot-sarah';
       await addDoc(collection(db, 'gallery'), {
         userId,
         imageUrl,
