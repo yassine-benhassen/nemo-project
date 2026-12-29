@@ -89,7 +89,7 @@ export const Gallery: React.FC<GalleryProps> = ({ language, userId, onSignIn }) 
         <div className="bg-white rounded-[2.5rem] border border-slate-200 p-20 text-center shadow-xl shadow-blue-900/5">
           <ImageIcon className="w-16 h-16 text-slate-200 mx-auto mb-4" />
           <p className="text-slate-400 font-medium italic mb-6">{t.gallerySignIn}</p>
-          <button onClick={onSignIn} className="sub-button-primary px-8 py-4 text-xs font-black uppercase tracking-widest">
+          <button onClick={onSignIn} className="sub-button-primary mx-auto px-8 py-4 text-xs font-black uppercase tracking-widest">
             {t.authGoogle}
           </button>
         </div>
