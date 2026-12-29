@@ -1,0 +1,10 @@
+{
+  "projectId": "YOUR_projectId",
+  "appId": "YOUR_appId",
+  "apiKey": "YOUR_apiKey",
+  "authDomain": "YOUR_authDomain",
+  "firestoreDatabaseId": "YOUR_firestoreDatabaseId",
+  "storageBucket": "YOUR_storageBucket",
+  "messagingSenderId": "YOUR_messagingSenderId",
+  "measurementId": ""
+}

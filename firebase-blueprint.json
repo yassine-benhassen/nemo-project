@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "GalleryItem": {
+      "title": "Gallery Item",
+      "description": "A photo captured by the submarine pilot with sensor data and AI description.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the pilot" },
+        "imageUrl": { "type": "string", "description": "Base64 encoded image data" },
+        "temperature": { "type": "number", "description": "Water temperature at capture" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Time of capture" },
+        "description": { "type": "string", "description": "AI-generated description of the image" }
+      },
+      "required": ["userId", "imageUrl", "temperature", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/gallery/{itemId}": {
+      "schema": "GalleryItem",
+      "description": "Collection of captured submarine photos"
+    }
+  }
+}
